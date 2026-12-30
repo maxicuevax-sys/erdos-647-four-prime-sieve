@@ -1,0 +1,38 @@
+name = "FourPrimeAudit"
+defaultTargets = ["Count647"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.22.0"
+
+[[lean_lib]]
+name = "FourPrime647"
+
+[[lean_lib]]
+name = "Mask647"
+
+[[lean_lib]]
+name = "Data647"
+
+[[lean_lib]]
+name = "Bits647"
+moreLeanArgs = ["-s", "65536"]
+
+[[lean_lib]]
+name = "Div647"
+
+[[lean_lib]]
+name = "Count647"
+
+[[lean_lib]]
+name = "Link647"
+moreLeanArgs = ["-s", "65536"]
+
+[[lean_lib]]
+name = "Compare647"
+moreLeanArgs = ["-s", "65536"]
+
+[[lean_lib]]
+name = "Audit647"
+moreLeanArgs = ["-s", "65536"]
