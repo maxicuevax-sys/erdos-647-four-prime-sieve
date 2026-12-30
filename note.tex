@@ -137,9 +137,10 @@ extending the largest range searched.
 
 \paragraph{Reproducibility and disclosure.}
 The \href{\repo}{companion repository} contains the two integer
-enumerations and a separate comparison script. Lean checks the lemma,
-base reduction and single-row implication. The numerical totals are
-computer calculations outside Lean. OpenAI GPT-6.3 Astra in Codex
+enumerations and a separate comparison script. Lean checks the base reduction,
+the sieve, its completeness in the stated family and the 57-class difference.
+Finite checks use \texttt{native\_decide}, trusting Lean's compiler.
+Python compares the mask inputs with the cited revision. OpenAI GPT-6.3 Astra in Codex
 developed the refinement, drafted this note, adapted the Lean proof and
 wrote and ran the computational checks under the author's direction.
 

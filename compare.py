@@ -1,6 +1,7 @@
 """Optional comparison. Fetch two pinned public Lean sources as text only."""
 from collections import Counter
-from re import findall, search
+from pathlib import Path
+from re import MULTILINE, findall, search
 from urllib.request import urlopen
 from sieve import Q, PRIMES, sieve
 
@@ -20,6 +21,10 @@ def baseline():
                       source("Masks13.lean")).group(1), 16)
     if set(pairs) != set(range(41)) or mask.bit_length() > 41*667:
         raise ValueError("Unexpected layout")
+    data = Path(__file__).with_name("Mask647.lean").read_text(encoding="utf-8")
+    if (f"def pairs : List (Nat × Nat) := {[pairs[i] for i in range(41)]}" not in data.splitlines()
+            or int(search(r"def mask : Nat := (0x[0-9a-fA-F]+)\s*$", data, MULTILINE).group(1), 16) != mask):
+        raise ValueError("Lean inputs differ from the pinned sources")
     rows = {pairs[i//667] + (i%667//29, i%29)
             for i in range(41*667) if mask >> i & 1}
     old = {r for r in range(Q) if tuple(r % p for p in PRIMES) in rows}

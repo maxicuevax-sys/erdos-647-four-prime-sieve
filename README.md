@@ -28,6 +28,26 @@ python compare.py
 * [verify.py](verify.py) checks each row and all 2,568 exceptional cofactors. It independently enumerates all divisors of the full modulus and checks equality of the two survivor sets. It also verifies the base reduction in Section 2.
 * [compare.py](compare.py) downloads two public Lean files at the pinned revision as text and decodes the original mask. It never executes downloaded code. The first shifts removing the 57 entries are 36, 45, 84, 108, 130, 132, 168 and 220, with respective counts 5, 9, 5, 4, 1, 4, 28 and 1.
 
-**Proof scope.** [FourPrime647.lean](FourPrime647.lean) checks the divisor lemma, the base divisibility and the general implication for one rule. In a Lean 4.22.0 project with matching Mathlib run `lake env lean FourPrime647.lean`. The printed dependencies are `propext`, `Classical.choice` and `Quot.sound`. The finite list and comparison are checked by computation outside Lean.
+## Lean verification
+
+Use Lean 4.22.0 and Mathlib v4.22.0. In a Mathlib project, put this repository in a subdirectory. From the Mathlib project root run the following commands in a POSIX shell (keep the ./ prefix for relative CSV paths).
+
+```sh
+lake env bash
+cd erdos-647-four-prime-sieve
+export LEAN_PATH="$LEAN_PATH:$PWD"
+lean -o FourPrime647.olean ./FourPrime647.lean
+lean -o Mask647.olean ./Mask647.lean
+lean -s 65536 ./Count647.lean
+```
+
+[FourPrime647.lean](FourPrime647.lean) proves the divisor lemma, base divisibility and single-row implication. [Count647.lean](Count647.lean) proves the following facts.
+
+* `candidate` and `excluded` connect the original inequality to the survivor list and exclude every removed class. `fast_eq` justifies enumerating divisor pairs.
+* `totals`, `distinct_classes`, `included` and `removed_iff` certify a difference of 57 distinct classes between lists of 4,431 and 4,374. `breakdown` checks the eight first-shift counts.
+* `files` checks the survivor and witness CSVs. `rule_file` checks the 117-row input and each removal count. `checked` verifies all 2,568 cofactor checks.
+* `exact_filter` proves equivalence with testing every divisor of the full modulus and every positive compatible shift. `full_modulus` and `base_table` check the modulus divisor count and the auxiliary table.
+
+**Trust and inputs.** The original proof uses only `propext`, `Classical.choice` and `Quot.sound`. The finite checks use `native_decide`, adding `Lean.ofReduceBool` and trust in Lean's compiler. The files print their axiom dependencies. Lean decodes [the local pair table and mask](Mask647.lean) offline. The correspondence of these inputs to the external revision is a provenance check performed by `compare.py`. No theorem assumes that the earlier filter was sound.
 
 **Disclosure.** OpenAI GPT-6.3 Astra in Codex developed the refinement, drafted the [note](note.tex), adapted the formal proof and ran the computational checks under the author's direction.
