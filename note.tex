@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\T}{\tau}
+\newcommand{\repo}{https://github.com/maxicuevax-sys/erdos-647-four-prime-sieve}
+\title{A complete four-prime divisor test\\for Erd\H{o}s--Selfridge problem 647}
+\author{Maximiliano Cuevas}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A candidate beyond 24 for problem 647 must lie in one of 4,374 residue
+classes modulo $17\cdot19\cdot23\cdot29$. This removes 57 entries from
+a published 4,431-entry filter. We replace a size cutoff by a finite
+cofactor test. There are 117 exclusion rules and 2,568 cofactor checks.
+An exhaustive comparison proves optimality within a specified family of
+divisor tests. The existence question remains open.
+\end{abstract}
+
+\section{A finite alternative to a size cutoff}
+Write $\T(m)$ for the number of positive divisors of $m$. Call $n>24$ a
+candidate if $\T(n-s)\le s+2$ for every integer $0<s<n$ \cite{problem}.
+Set $L=360360$ and $Q=17\cdot19\cdot23\cdot29=215441$.
+T\"ol\"o's public sieve \cite{tol} gives a list of 4,431 classes modulo
+$Q$ for candidates beyond $10^{11}$. We use the list only for comparison.
+The base divisibility $L\mid n$ is already known \cite{tol}.
+Our argument needs neither a large initial search nor a primality assumption.
+
+\begin{lemma}\label{l}
+If $m=du$ with $d,u>0$, then $u\mid d$ or $\T(m)\ge 2\T(d)$.
+\end{lemma}
+\begin{proof}
+For the set $S$ of divisors of $d$, both $S$ and $uS$ consist of divisors
+of $m$. Their sizes agree. A common element is a multiple of $u$ dividing $d$.
+\end{proof}
+
+Thus whenever $d\mid n-s$ and $2\T(d)>s+2$, a candidate must have
+$n=s+du$ for some $u\mid d$. The usual sufficient condition $n>s+d^2$
+can be replaced by checking these $\T(d)$ possibilities against a known
+congruence. For example, take $s=220$ and $n\equiv220\pmod Q$. If
+$L\mid n$, then $d=220Q=47397020$ divides $n-s$ and $2\T(d)=384>222$.
+The size test would require a threshold above $10^{15}$. Here
+$L/220=1638$ must divide $1+Qu$. Testing the 192 divisors gives no such $u$ satisfying the
+congruence. This removes the entry $220$ of the public list.
+
+\newpage
+\section{A self-contained base reduction}
+Starting at $A=1$, assume $A\mid n$. To prove $Ap\mid n$, test
+$n\equiv Ai\pmod{Ap}$ for $1\le i<p$. In each row the shifts are
+given in order of increasing $i$. For each shift take
+$d=\gcd(Ap,Ai-s)$. Then $d\mid n-s$. All shifts are at most 24.
+\begin{center}
+\begin{tabular}{rrl}
+\hline
+$A$&$p$&$s_1,\ldots,s_{p-1}$\\
+\hline
+1&2&1\\
+2&3&2,1\\
+6&2&2\\
+12&5&2,4,1,3\\
+60&2&4\\
+120&3&3,6\\
+360&7&3,6,2,5,1,4\\
+2520&11&1,2,3,4,5,6,18,8,9,10\\
+27720&13&4,8,12,3,20,24,2,6,10,1,5,9\\
+\hline
+\end{tabular}
+\end{center}
+In each case $2\T(d)>s+2$. Enumerating $u\mid d$ and retaining
+$s+du>24$ congruent to $Ai$ modulo $Ap$ gives exactly the following
+triples $(n,s,\T(n-s))$:
+\[
+ (38,2,9),\ (48,3,6),\ (84,4,10),\ (204,4,12),\ (228,3,9).
+\]
+Every triple violates the required inequality. Lemma~\ref{l} now proves
+$L\mid n$. The function \texttt{base()} checks the table by choosing the
+least shift in $[1,24]$ giving the strict inequality. An independent Lean
+proof uses a different order of factors.
+
+\section{Which divisor tests are covered?}
+For $r$ modulo $Q$ define
+\[
+ D_s(r)=\gcd(L,s)\gcd(Q,r-s).
+\]
+This is precisely $\gcd(LQ,n-s)$ when $n\equiv r\pmod Q$ and $L\mid n$.
+For $d\mid LQ$, the condition $d\mid n-s$ is therefore equivalent to
+$d\mid D_s(r)$. Define the finite filter
+\[
+ \mathcal R=\{0\le r<Q:\ 2\T(D_s(r))\le s+2\mbox{ for all integers }s>0\}.
+\]
+In this formula $s\ge6142$ is automatic since $\T(LQ)=3072$.
+No test with $d\mid LQ$ and $d\mid n-s$ can have $2\T(d)>s+2$ on
+$\mathcal R$, since $\T(d)\le\T(D_s(r))$. This is the precise scope of
+completeness. Other arguments, including tests with additional prime
+powers, can impose further restrictions.
+
+\newpage
+\begin{theorem}
+Every candidate satisfies $n\bmod Q\in\mathcal R$, and
+$|\mathcal R|=4374$.
+\end{theorem}
+\begin{proof}
+The following finite loop specifies the entire computation. Start with
+all residues live. For $s=1,\ldots,6141$, set $a=\gcd(L,s)$ and let $b$
+be the least nonnegative integer with $2^{b+1}\T(a)>s+2$. For each product
+$h$ of $b$ distinct primes dividing $Q$, in lexicographic order of the
+prime tuples, form the set of live residues $r\equiv s\pmod h$.
+Skip empty sets. For each nonempty set take $d=ah$ and check
+\[
+                 L\nmid s+du\qquad\mbox{for every }u\mid d.
+\]
+All 2,568 checks in 117 nonempty rows pass. Since $s<L\le n$, the
+shift is legal. Lemma~\ref{l} excludes every residue in the set, which
+is then removed. The loop removes 211,067 residues.
+
+For each $s$ the condition $2\T(D_s(r))>s+2$ holds exactly when at least
+$b$ primes of $Q$ divide $r-s$. Thus the loop leaves precisely
+$\mathcal R$. A second enumeration starts from every $d\mid LQ$ and
+crosses off $s\bmod\gcd(d,Q)$ for all positive multiples $s$ of
+$\gcd(d,L)$ with $s<2\T(d)-2$. It yields the same set.
+\end{proof}
+
+\paragraph{Comparison.}
+Decoding \texttt{pairAt} and \texttt{mask27k} in \cite{tol} gives a
+superset of $\mathcal R$. The 57 removed residues group by first shift as follows.
+\[
+\begin{array}{c|rrrrrrrr}
+s&36&45&84&108&130&132&168&220\\\hline
+\mbox{count}&5&9&5&4&1&4&28&1
+\end{array}
+\]
+This refines that specific filter. We make no claim of priority or of
+extending the largest range searched.
+
+\paragraph{Reproducibility and disclosure.}
+The \href{\repo}{companion repository} contains the two integer
+enumerations and a separate comparison script. Lean checks the lemma,
+base reduction and single-row implication. The numerical totals are
+computer calculations outside Lean. OpenAI GPT-6.3 Astra in Codex
+developed the refinement, drafted this note, adapted the Lean proof and
+wrote and ran the computational checks under the author's direction.
+
+\begin{thebibliography}{2}
+\bibitem{problem} T. Bloom (ed.), \href{https://www.erdosproblems.com/647}{Erd\H{o}s Problems, no.~647}.
+\bibitem{tol} E. T\"ol\"o, \href{https://github.com/fjordmindlabs/math/tree/cafed67b9b71e29a39f3dc231531ff23d6225084/erdos647-sparse}{Erd\H{o}s 647 sparse certificate},
+Fjordmind Labs, October 2026, revision \texttt{cafed67b9b71},
+\texttt{Rung4Checker.lean}, \texttt{Rung4.lean}, \texttt{Masks13.lean}.
+\end{thebibliography}
+\end{document}
